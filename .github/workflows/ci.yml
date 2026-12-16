@@ -63,8 +63,17 @@ jobs:
         run: |
           if [ ! -d ~/vcpkg ]; then
             git clone https://github.com/microsoft/vcpkg.git ~/vcpkg
-            ~/vcpkg/bootstrap-vcpkg.sh
           fi
+          # キャッシュ復元された古いチェックアウトでも builtin-baseline を解決できるよう更新する
+          baseline=$(sed -n 's/.*"builtin-baseline"[[:space:]]*:[[:space:]]*"\([0-9a-f]*\)".*/\1/p' vcpkg.json | head -n 1)
+          git -C ~/vcpkg fetch origin
+          if [ -n "$baseline" ]; then
+            git -C ~/vcpkg checkout -f "$baseline"
+          else
+            git -C ~/vcpkg checkout -f master
+            git -C ~/vcpkg pull
+          fi
+          ~/vcpkg/bootstrap-vcpkg.sh
 
       - name: Configure
         run: |
@@ -110,8 +119,17 @@ jobs:
         run: |
           if [ ! -d ~/vcpkg ]; then
             git clone https://github.com/microsoft/vcpkg.git ~/vcpkg
-            ~/vcpkg/bootstrap-vcpkg.sh
           fi
+          # キャッシュ復元された古いチェックアウトでも builtin-baseline を解決できるよう更新する
+          baseline=$(sed -n 's/.*"builtin-baseline"[[:space:]]*:[[:space:]]*"\([0-9a-f]*\)".*/\1/p' vcpkg.json | head -n 1)
+          git -C ~/vcpkg fetch origin
+          if [ -n "$baseline" ]; then
+            git -C ~/vcpkg checkout -f "$baseline"
+          else
+            git -C ~/vcpkg checkout -f master
+            git -C ~/vcpkg pull
+          fi
+          ~/vcpkg/bootstrap-vcpkg.sh
 
       - name: Configure with sanitizers
         run: |
@@ -146,8 +164,17 @@ jobs:
         run: |
           if not exist C:\vcpkg (
             git clone https://github.com/microsoft/vcpkg.git C:\vcpkg
-            call C:\vcpkg\bootstrap-vcpkg.bat -disableMetrics
           )
+          rem キャッシュ復元された古いチェックアウトでも builtin-baseline を解決できるよう更新する
+          for /f "usebackq delims=" %%b in (`powershell -NoProfile -Command "(Get-Content vcpkg.json -Raw | ConvertFrom-Json).'builtin-baseline'"`) do set BASELINE=%%b
+          git -C C:\vcpkg fetch origin
+          if defined BASELINE (
+            git -C C:\vcpkg checkout -f %BASELINE%
+          ) else (
+            git -C C:\vcpkg checkout -f master
+            git -C C:\vcpkg pull
+          )
+          call C:\vcpkg\bootstrap-vcpkg.bat -disableMetrics
         shell: cmd
 
       - name: Configure
@@ -196,8 +223,17 @@ jobs:
         run: |
           if [ ! -d ~/vcpkg ]; then
             git clone https://github.com/microsoft/vcpkg.git ~/vcpkg
-            ~/vcpkg/bootstrap-vcpkg.sh
           fi
+          # キャッシュ復元された古いチェックアウトでも builtin-baseline を解決できるよう更新する
+          baseline=$(sed -n 's/.*"builtin-baseline"[[:space:]]*:[[:space:]]*"\([0-9a-f]*\)".*/\1/p' vcpkg.json | head -n 1)
+          git -C ~/vcpkg fetch origin
+          if [ -n "$baseline" ]; then
+            git -C ~/vcpkg checkout -f "$baseline"
+          else
+            git -C ~/vcpkg checkout -f master
+            git -C ~/vcpkg pull
+          fi
+          ~/vcpkg/bootstrap-vcpkg.sh
 
       - name: Configure
         run: |
@@ -238,8 +274,17 @@ jobs:
         run: |
           if [ ! -d ~/vcpkg ]; then
             git clone https://github.com/microsoft/vcpkg.git ~/vcpkg
-            ~/vcpkg/bootstrap-vcpkg.sh
           fi
+          # キャッシュ復元された古いチェックアウトでも builtin-baseline を解決できるよう更新する
+          baseline=$(sed -n 's/.*"builtin-baseline"[[:space:]]*:[[:space:]]*"\([0-9a-f]*\)".*/\1/p' vcpkg.json | head -n 1)
+          git -C ~/vcpkg fetch origin
+          if [ -n "$baseline" ]; then
+            git -C ~/vcpkg checkout -f "$baseline"
+          else
+            git -C ~/vcpkg checkout -f master
+            git -C ~/vcpkg pull
+          fi
+          ~/vcpkg/bootstrap-vcpkg.sh
 
       - name: Configure
         run: cmake -B build -S . -G Ninja -DCMAKE_TOOLCHAIN_FILE=$HOME/vcpkg/scripts/buildsystems/vcpkg.cmake
